@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>破阵绝杀 · 实况足球训练营</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css?v=a32bfd228850" />
+<link rel="stylesheet" href="./style.css?v=b0b81490bcef" />
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body>
@@ -15,13 +15,13 @@
 
 <!-- 顶部比赛信息 -->
 <div id="topbar" class="hidden">
-  <button id="btnMenu" class="icon-btn" title="选关" aria-label="选关">☰</button>
+  <button id="btnMenu" class="icon-btn" title="关卡">☰</button>
   <div id="scorebug" aria-label="比分"><i id="sbAttChip"></i><span id="sbAtt"></span><b id="sbScore">0 - 0</b><span id="sbDef"></span><i id="sbDefChip"></i></div>
   <div class="match-info">
     <div id="hudTitle" class="hud-title"></div>
     <div id="hudMatch" class="hud-match"></div>
   </div>
-  <button id="btnRestart" class="icon-btn" title="重来" aria-label="重来">↻</button>
+  <button id="btnRestart" class="icon-btn" title="重来">↻</button>
 </div>
 
 <!-- 决策条 -->
@@ -32,21 +32,18 @@
 <div id="banner" class="hidden"></div>
 <!-- 瞄准结果气泡：跟随落点，实时预告这一脚的结局 -->
 <div id="aimChip" class="hidden" aria-live="polite"></div>
-<!-- 操作引导 -->
-<div id="coach" class="hidden"><span id="coachText"></span></div>
+<!-- 首关操作引导 -->
+<div id="coach" class="hidden"><span class="coach-tag">新手引导</span><span id="coachText"></span></div>
 <div id="coachHand" class="hidden" aria-hidden="true">👆</div>
 <div id="thumbPad" class="hidden" aria-hidden="true">
   <div class="thumb-ring"></div>
   <div class="thumb-trail"></div>
-  <div class="thumb-grip">
-    <svg viewBox="0 0 40 46" aria-hidden="true"><path d="M10 25V6a4 4 0 0 1 8 0v13a4 4 0 0 1 7-2 4 4 0 0 1 7 2c4-1 6 1 6 5v6c0 6-3 9-5 13H15L3 29c-3-4 1-8 4-6z" fill="white" stroke="#17352b" stroke-width="2.4" stroke-linejoin="round"/></svg>
-  </div>
+  <div class="thumb-grip"></div>
   <span id="thumbTip"></span>
 </div>
 
 <!-- 操作按钮 -->
 <div id="controls" class="hidden">
-  <button id="btnGround" class="ctl pass-choice hidden" aria-pressed="true">地面球</button>
   <button id="btnLoft" class="ctl">⤴ 高球<span class="key">Q</span></button>
   <button id="btnCurve" class="ctl">↶ 弧线球<span class="key">C</span></button>
   <div id="curveControls" class="curve-controls hidden">
@@ -55,17 +52,25 @@
   </div>
   <button id="btnNear" class="ctl shot hidden">打近角<span class="key">1</span></button>
   <button id="btnFar" class="ctl shot hidden">打远角<span class="key">2</span></button>
-  <button id="btnHint" class="ctl ghost">提示</button>
+  <button id="btnHint" class="ctl ghost">💡 提示</button>
 </div>
 
-<!-- 选关只在玩家主动打开时出现 -->
-<div id="menu" class="panel-wrap hidden">
-  <div class="panel menu-panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+<!-- 菜单 -->
+<div id="menu" class="panel-wrap">
+  <div class="panel menu-panel" aria-label="战术挑战关卡选择">
     <header class="menu-header">
-      <div><div class="eyebrow">实况足球训练营</div><h1 id="menuTitle" class="logo">破阵绝杀</h1></div>
-      <button id="closeMenu" class="icon-btn" type="button" aria-label="返回球场">×</button>
+      <div><div class="eyebrow">实况足球启蒙训练营</div><h1 class="logo">破阵绝杀<span class="logo-dot">.</span></h1><div class="menu-tagline"><span>1分钟掌握实况进攻思路，</span><span>新手也能打出神级操作</span></div></div>
+      <div class="career"><span class="eyebrow">挑战进度</span><strong id="careerCount"></strong><div class="career-track"><i id="careerFill"></i></div><span id="careerStars"></span></div>
     </header>
-    <nav id="levelList" aria-label="选择关卡"></nav>
+    <nav id="chapterTabs" class="chapter-tabs" aria-label="选择章节"></nav>
+    <div class="menu-workspace">
+      <aside class="mission-detail" aria-live="polite">
+        <div class="detail-top"><span id="selectedNumber" class="eyebrow"></span><span id="selectedState" class="status-chip"></span></div>
+        <div id="tacticPreview" class="tactic-preview" aria-label="关卡初始站位示意"></div>
+        <div class="detail-copy"><div id="selectedMeta" class="eyebrow"></div><h2 id="selectedTitle"></h2><p id="selectedStory"></p></div>
+        <div class="mission-action"><button id="btnChallenge" class="btn primary"></button><span id="selectedHint"></span><button id="btnGift" class="btn saved-replay hidden" type="button">查看专属礼包码</button><button id="btnSavedReplay" class="btn saved-replay hidden" type="button">▶ 回放上次通关</button><span id="savedReplaySummary"></span></div>
+      </aside>
+    </div>
     <footer class="menu-footer">
       <div>应用名称：实况足球<br>版本号：11.1.0<br>工信部备案：浙B2-20090185-79A</div>
       <span class="age-mark"><img src="./age-8.png" alt="8+ 适龄提示"></span>
@@ -73,18 +78,33 @@
   </div>
 </div>
 
-<!-- 仅在三关全通后内嵌显示，选关页也可查看 -->
-<div id="gift" class="hidden">
-  <div class="gift-code">
-    <label for="giftCode">试玩码</label>
-    <input id="giftCode" value="qudao666" readonly>
-    <button id="copyGift" type="button">复制</button>
+<dialog id="graduation" aria-labelledby="graduationTitle" aria-describedby="graduationText">
+  <button id="closeGift" type="button" aria-label="关闭">×</button>
+  <div class="graduation-copy">
+    <svg viewBox="0 0 108 64" width="108" height="64" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M37 15H25q0 16 17 18m29-18h12q0 16-17 18M54 44v11m-11 1h22"/>
+        <path fill="#f1d879" d="M36 9h36c0 19-4 35-18 35S36 28 36 9Z"/>
+        <path d="m11 16 4 5m-9 11 6 1m85-17-4 5m9 11-6 1M26 47l-3 4m59-4 3 4"/>
+      </g>
+      <path d="m54 16 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2-4.5-4.4 6.2-.9Z" fill="#224c39"/>
+    </svg>
+    <h2 id="graduationTitle">恭喜你</h2>
+    <strong>已完成全部战术挑战</strong>
+    <p id="graduationText">你已掌握天梯实战进攻思路<br>可以在《实况足球》大显身手了</p>
   </div>
-  <div id="copyNotice" role="status">试玩码暂不可兑换</div>
-  <div class="gift-message">领取专属礼包码，签约强力球星！</div>
-</div>
+  <div class="gift-actions">
+    <div class="gift-code">
 
-<!-- 工坊试玩保留剧本介绍 -->
+      <input id="giftCode" value="qudao666" readonly aria-label="专属礼包码">
+      <button id="copyGift" type="button">复制</button>
+    </div>
+    <small style="display:block;margin-top:8px;color:#d3dece">试玩版礼包码暂不可兑换</small><p id="copyNotice" role="status"></p>
+
+  </div>
+</dialog>
+
+<!-- 关卡介绍 -->
 <div id="intro" class="panel-wrap hidden">
   <div class="panel intro-panel" role="dialog" aria-modal="true" aria-labelledby="introTitle">
     <div class="eyebrow">MATCH BRIEFING / 赛前战术</div>
@@ -108,7 +128,7 @@
     <div id="resTitle" class="res-title"></div>
     <div id="resStars" class="stars"></div>
     <p id="resText" class="res-text"></p>
-    <button id="btnGoalReplay" class="btn result-replay hidden" type="button">▶ 回放</button>
+    <button id="btnGoalReplay" class="btn result-replay hidden" type="button">▶ 回放本次进球</button>
     <p id="replaySaveNotice" class="replay-summary"></p>
     <div id="resBtns" class="btn-row"></div>
   </div>
@@ -126,6 +146,6 @@
 </div>
 
 <div id="toast" class="hidden"></div>
-<script defer src="./game.js?v=09078e7faba0"></script>
+<script defer src="./game.js?v=dc23ce04db3a"></script>
 </body>
 </html>
