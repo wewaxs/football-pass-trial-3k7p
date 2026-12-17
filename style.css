@@ -94,6 +94,27 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1a10; col
   border-radius: 50%; border: 3px solid #ffffff; background: radial-gradient(circle, #ffffffcc 0 22%, #ffffff33 24% 100%);
   box-shadow: 0 0 0 6px #ffffff22, 0 4px 14px #000a; will-change: transform, opacity; }
 
+/* 浮动摇杆只负责反馈，所有滑动均由球场接收，手指可以从任意空处起滑。 */
+#thumbPad { position: fixed; width: 0; height: 0; pointer-events: none; color: #fff; z-index: 3; }
+.thumb-ring, .thumb-grip, .thumb-trail { position: absolute; }
+.thumb-ring { inset: -32px; border-radius: 50%; border: 2px solid #ffffff99; background: #04190f66;
+  box-shadow: 0 2px 12px #00150955, inset 0 0 0 6px #ffffff14; }
+.thumb-grip { left: -14px; top: -14px; width: 28px; height: 28px; border: 2px solid white; border-radius: 50%;
+  background: #ffffffa1; box-shadow: 0 2px 7px #00150980; transform: translate(var(--dx), var(--dy)); }
+.thumb-trail { width: var(--length); transform-origin: 0 50%; transform: rotate(var(--angle)); top: -1px; border-top: 2px dashed #fff9; }
+#thumbPad.demo .thumb-grip { background: var(--ui-gold); animation: thumb-demo 2.2s ease-in-out infinite; }
+#thumbPad.demo .thumb-trail { border-color: var(--ui-gold); }
+#thumbPad.demo .thumb-trail::after { content: ''; position: absolute; right: 0; top: -7px; width: 10px; height: 10px;
+  border: solid var(--ui-gold); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+@keyframes thumb-demo {
+  0%, 18% { transform: none; opacity: 1; }
+  74%, 88% { transform: translate(var(--dx), var(--dy)); opacity: 1; }
+  100% { opacity: 0; }
+}
+#thumbPad.active .thumb-ring { inset: -13px; border-width: 1.5px; background: #07281adb; }
+#thumbPad.active .thumb-grip { background: #ffffff30; }
+#thumbPad.cancel .thumb-ring { background: #ffb344bb; }
+#thumbTip { position: absolute; top: 37px; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 700; line-height: 20px; text-shadow: 0 1px 4px #001b09, 0 1px 2px #001b09; }
 #controls { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 0; right: 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; pointer-events: none; padding: 0 10px; }
 .ctl { pointer-events: auto; min-width: 84px; height: 46px; padding: 0 14px; border-radius: 23px; border: 2px solid #ffffff55;
   background: linear-gradient(170deg, #1d3a2cee, #06140dee); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; position: relative;
@@ -263,6 +284,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--ui-gold); outli
   .icon-btn { min-width: 44px; min-height: 44px; }
   .ctl .key { display: none; }
   .replay-actions .btn { min-height: 44px; }
+  #banner { width: max-content; top: calc(max(8px, env(safe-area-inset-top)) + 68px); font-size: 12px; padding: 5px 10px; }
+}
+#banner.aiming { visibility: hidden; }
+@media (pointer: coarse) and (orientation: landscape) {
+  #banner { left: max(8px, env(safe-area-inset-left)); top: 56px; transform: none; width: min(30vw, 210px); }
 }
 @media (max-width: 440px) {
   .intro-panel, .result-panel { padding: 18px 14px; }
